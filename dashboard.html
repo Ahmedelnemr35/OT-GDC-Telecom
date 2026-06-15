@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OT-GDC-DE — Huawei Projects Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #070c14;
+  --bg2: #0d1520;
+  --bg3: #111d2e;
+  --border: #1a2d45;
+  --border2: #1e3550;
+  --accent: #00c8ff;
+  --accent2: #0090c4;
+  --gold: #f5a623;
+  --green: #22e07a;
+  --red: #ff4d6a;
+  --purple: #a855f7;
+  --text: #e2eaf5;
+  --text2: #7b9cc2;
+  --text3: #3d5875;
+  --glow: 0 0 20px rgba(0,200,255,0.15);
+  --glow2: 0 0 40px rgba(0,200,255,0.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Sans', sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ── GRID BACKGROUND ── */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(0,200,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,200,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events:none; z-index:0;
+}
+
+/* ── HEADER ── */
+header {
+  position: sticky; top:0; z-index:100;
+  background: rgba(7,12,20,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border2);
+  padding: 0 32px;
+  display: flex; align-items: center; gap: 20px;
+  height: 64px;
+  overflow: visible;
+}
+.header-logo {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700; font-size: 22px;
+  letter-spacing: 3px;
+  color: var(--accent);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.pulse-logo {
+  display: flex;
+  align-items: center;
+  line-height: 0;
+  flex-shrink: 0;
+}
+.pulse-logo img {
+  height: 40px;
+  width: auto;
+  max-height: 40px;
+  display: block;
+  object-fit: contain;
+  transition: transform 0.2s, filter 0.2s;
+}
+.pulse-logo img:hover {
+  transform: scale(1.05);
+  filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.5));
+}
+.header-logo span { color: var(--gold); }
+.header-divider { width: 1px; height: 28px; background: var(--border2); flex-shrink:0; }
+.header-subtitle {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; color: var(--text2);
+  letter-spacing: 1px;
+}
+.header-right { margin-left:auto; display:flex; align-items:center; gap:12px; }
+.badge-live {
+  display: flex; align-items:center; gap:6px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size:10px; color: var(--green); letter-spacing:1px;
+}
+.badge-live::before {
+  content:''; width:7px; height:7px; border-radius:50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot {
+  0%,100%{ opacity:1; } 50%{ opacity:0.3; }
+}
+
+/* ── HERO SECTION ── */
+.hero {
+  position: relative; z-index:1;
+  padding: 48px 32px 32px;
+  border-bottom: 1px solid var(--border);
+}
+.hero-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700; font-size: 42px;
+  letter-spacing: 4px; line-height: 1.1;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #e2eaf5 0%, var(--accent) 60%, #0055ff 100%);
+  background-clip: text;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  animation: title-in 0.8s ease both;
+}
+@keyframes title-in {
+  from { opacity:0; transform: translateY(20px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+.hero-meta {
+  display:flex; flex-wrap:wrap; gap:24px; margin-top:16px;
+  animation: title-in 0.8s 0.2s ease both;
+}
+.meta-item {
+  font-family:'IBM Plex Mono', monospace;
+  font-size:11px; color: var(--text2);
+  display:flex; align-items:center; gap:6px;
+}
+.meta-item strong { color: var(--accent); font-weight:500; }
+
+/* ── KPIS ── */
+.kpi-bar {
+  display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr));
+  gap:1px; background: var(--border);
+  border: 1px solid var(--border);
+  margin: 32px 32px 0;
+  border-radius: 8px; overflow:hidden;
+  position:relative; z-index:1;
+}
+.kpi-card {
+  background: var(--bg2);
+  padding: 20px 24px;
+  display:flex; flex-direction:column; gap:6px;
+  position:relative; overflow:hidden;
+  animation: kpi-in 0.6s ease both;
+  transition: background 0.2s;
+}
+.kpi-card:hover { background: var(--bg3); }
+.kpi-card::after {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background: var(--accent);
+  transform: scaleX(0); transform-origin:left;
+  transition: transform 0.4s ease;
+}
+.kpi-card:hover::after { transform: scaleX(1); }
+.kpi-label {
+  font-family:'IBM Plex Mono', monospace;
+  font-size:10px; color: var(--text3);
+  text-transform:uppercase; letter-spacing:1.5px;
+}
+.kpi-value {
+  font-family:'Rajdhani', sans-serif;
+  font-weight:700; font-size:32px;
+  color: var(--accent); line-height:1;
+}
+.kpi-value.gold { color: var(--gold); }
+.kpi-value.green { color: var(--green); }
+.kpi-value.purple { color: var(--purple); }
+.kpi-sub { font-size:11px; color: var(--text2); }
+@keyframes kpi-in {
+  from { opacity:0; transform:translateY(10px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── CHARTS ROW ── */
+.charts-row {
+  display:grid; grid-template-columns: 1fr 1fr 1fr;
+  gap:20px; margin: 28px 32px 0;
+  position:relative; z-index:1;
+}
+.chart-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  animation: kpi-in 0.6s 0.3s ease both;
+}
+.chart-title {
+  font-family:'Rajdhani', sans-serif;
+  font-weight:600; font-size:13px;
+  letter-spacing:2px; text-transform:uppercase;
+  color: var(--text2); margin-bottom:16px;
+}
+canvas { width:100% !important; }
+
+/* ── FILTER BAR ── */
+.filter-bar {
+  display:flex; flex-wrap:wrap; align-items:center; gap:12px;
+  margin: 28px 32px 0;
+  padding: 16px 20px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  position:relative; z-index:1;
+}
+.filter-label {
+  font-family:'IBM Plex Mono', monospace;
+  font-size:11px; color: var(--text3);
+  text-transform:uppercase; letter-spacing:1px;
+  white-space:nowrap;
+}
+.filter-btn {
+  padding: 6px 14px;
+  font-family:'IBM Plex Mono', monospace;
+  font-size:11px; letter-spacing:0.5px;
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  border-radius: 4px;
+  cursor:pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+.filter-btn.active {
+  background: rgba(0,200,255,0.1);
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 10px rgba(0,200,255,0.12);
+}
+
+/* ── MAIN GRID ── */
+.projects-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap:20px;
+  margin: 24px 32px 48px;
+  position:relative; z-index:1;
+}
+.project-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow:hidden;
+  transition: all 0.3s ease;
+  animation: card-in 0.5s ease both;
+  position:relative;
+}
+.project-card:hover {
+  border-color: var(--accent2);
+  box-shadow: var(--glow), 0 8px 32px rgba(0,0,0,0.4);
+  transform: translateY(-3px);
+}
+.project-card.hidden {
+  opacity:0; transform:scale(0.95);
+  pointer-events:none; position:absolute;
+  visibility:hidden; height:0; margin:0; padding:0;
+}
+@keyframes card-in {
+  from { opacity:0; transform:translateY(20px) scale(0.97); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+
+/* card header */
+.card-header {
+  padding: 16px 20px;
+  display:flex; align-items:flex-start; gap:12px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, var(--bg3) 0%, var(--bg2) 100%);
+  position:relative;
+}
+.card-number {
+  font-family:'IBM Plex Mono', monospace;
+  font-size:10px; color: var(--text3);
+  background: var(--bg); padding:3px 7px; border-radius:3px;
+  border: 1px solid var(--border);
+  white-space:nowrap; margin-top:2px;
+}
+.card-title-area { flex:1; }
+.card-title {
+  font-family:'Rajdhani', sans-serif;
+  font-weight:700; font-size:18px;
+  line-height:1.2; color: var(--text);
+  letter-spacing:0.5px;
+}
+.card-title a {
+  color: inherit; text-decoration:none;
+  transition: color 0.2s;
+}
+.card-title a:hover { color: var(--accent); }
+.card-code {
+  font-family:'IBM Plex Mono', monospace;
+  font-size:10px; color: var(--accent);
+  margin-top:4px; letter-spacing:1px;
+}
+.status-badge {
+  padding:3px 9px; border-radius:12px;
+  font-family:'IBM Plex Mono', monospace;
+  font-size:9px; font-weight:500; letter-spacing:1px;
+  text-transform:uppercase; white-space:nowrap; margin-top:2px;
+}
+.status-done    { background:rgba(34,224,122,0.12); color:var(--green);  border:1px solid rgba(34,224,122,0.3); }
+.status-progress{ background:rgba(245,166,35,0.12);  color:var(--gold);   border:1px solid rgba(245,166,35,0.3); }
+.status-pending { background:rgba(123,156,194,0.1);  color:var(--text2);  border:1px solid var(--border2); }
+
+/* card body */
+.card-body { padding:16px 20px; }
+
+/* info grid */
+.info-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:8px; margin-bottom:14px;
+}
+.info-item { display:flex; flex-direction:column; gap:2px; }
+.info-item-key {
+  font-family:'IBM Plex Mono', monospace;
+  font-size:9px; color:var(--text3); text-transform:uppercase; letter-spacing:1px;
+}
+.info-item-val { font-size:12px; color: var(--text); font-weight:500; }
+.info-item-val.highlight { color: var(--gold); }
+
+/* value bar */
+.value-row {
+  display:flex; align-items:center; gap:10px;
+  margin-bottom:14px;
+  padding:10px 12px;
+  background: var(--bg);
+  border-radius:6px; border: 1px solid var(--border);
+}
+.value-label {
+  font-family:'IBM Plex Mono', monospace;
+  font-size:9px; color:var(--text3); text-transform:uppercase; letter-spacing:1px;
+  white-space:nowrap;
+}
+.value-amount {
+  font-family:'Rajdhani', sans-serif;
+  font-weight:700; font-size:20px; color:var(--gold);
+}
+.value-bar-track {
+  flex:1; height:4px; background: var(--border2); border-radius:2px; overflow:hidden;
+}
+.value-bar-fill {
+  height:100%; background: linear-gradient(90deg, var(--gold), var(--accent));
+  border-radius:2px;
+  transition: width 1s cubic-bezier(0.4,0,0.2,1);
+  width:0;
+}
+
+/* progress bar (project completion) */
+.progress-row { margin-top:-4px; }
+.progress-amount { color: var(--green); }
+.progress-row .value-bar-fill { background: linear-gradient(90deg, var(--green), var(--accent)); }
+
+/* milestone / stage tracker */
+.milestone-track {
+  display:flex; gap:4px; flex-wrap:wrap;
+}
+.milestone-step {
+  flex:1; min-width:26px; height:26px;
+  border-radius:5px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'IBM Plex Mono', monospace;
+  font-size:10px; font-weight:600;
+  border:1px solid var(--border);
+  background: var(--bg);
+  color: var(--text3);
+  transition: all 0.2s;
+}
+.milestone-step.done {
+  background: rgba(34,224,122,0.14);
+  border-color: rgba(34,224,122,0.35);
+  color: var(--green);
+}
+.milestone-step.current {
+  background: rgba(245,166,35,0.14);
+  border-color: rgba(245,166,35,0.4);
+  color: var(--gold);
+  box-shadow: 0 0 8px rgba(245,166,35,0.25);
+}
+.milestone-legend {
+  display:flex; gap:14px; margin-top:10px;
+  font-size:10px; color: var(--text3);
+}
+.milestone-legend span { display:flex; align-items:center; gap:5px; }
+.milestone-legend .dot {
+  width:10px; height:10px; border-radius:3px; display:inline-block;
+  border:1px solid var(--border);
+}
+.milestone-legend .dot.done { background: rgba(34,224,122,0.25); border-color: rgba(34,224,122,0.5); }
+.milestone-legend .dot.current { background: rgba(245,166,35,0.25); border-color: rgba(245,166,35,0.5); }
+.milestone-legend .dot.pending { background: var(--bg); border-color: var(--border); }
+
+/* section accordion */
+.section-group { margin-top:10px; }
+.section-toggle {
+  width:100%; display:flex; align-items:center; justify-content:space-between;
+  padding:8px 12px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius:5px;
+  color: var(--text2);
+  font-family:'IBM Plex Mono', monospace;
+  font-size:10px; text-transform:uppercase; letter-spacing:1px;
+  cursor:pointer; transition: all 0.2s;
+  margin-bottom: 2px;
+}
+.section-toggle:hover { border-color: var(--accent2); color: var(--accent); }
+.section-toggle.open { border-color: var(--accent2); color: var(--accent); background: rgba(0,200,255,0.04); }
+.section-toggle .arrow { transition: transform 0.3s; }
+.section-toggle.open .arrow { transform: rotate(180deg); }
+.section-content {
+  overflow:hidden; max-height:0;
+  transition: max-height 0.4s ease;
+}
+.section-content.open { max-height: 800px; }
+.section-inner { padding: 10px 0 4px; }
+
+/* doc links */
+.doc-links { display:flex; flex-direction:column; gap:5px; }
+.doc-link {
+  display:flex; align-items:center; gap:8px;
+  padding:7px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius:5px;
+  text-decoration:none; color: var(--text);
+  font-size:11px; font-weight:500;
+  transition: all 0.2s;
+}
+.doc-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(0,200,255,0.06);
+  transform: translateX(3px);
+}
+.doc-link .doc-icon { font-size:14px; flex-shrink:0; }
+.doc-link .doc-name { flex:1; }
+.doc-link .doc-type {
+  font-family:'IBM Plex Mono', monospace;
+  font-size:9px; color: var(--text3);
+  background: var(--bg2); padding:2px 5px; border-radius:3px;
+}
+.doc-link.external::after {
+  content:'↗'; color: var(--text3); font-size:10px;
+}
+
+/* section items as bullet list */
+.detail-section { margin-bottom:10px; }
+.detail-section-title {
+  font-family:'IBM Plex Mono', monospace;
+  font-size:9px; color:var(--text3); text-transform:uppercase;
+  letter-spacing:1.5px; margin-bottom:5px;
+  padding-bottom:4px; border-bottom:1px solid var(--border);
+}
+.detail-list { display:flex; flex-direction:column; gap:3px; }
+.detail-list li {
+  font-size:11px; color: var(--text2); line-height:1.5;
+  padding-left:12px; position:relative; list-style:none;
+}
+.detail-list li::before {
+  content:'›'; position:absolute; left:0; color: var(--accent); font-weight:bold;
+}
+
+/* stakeholder pills */
+.stakeholder-row { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px; }
+.stakeholder-pill {
+  padding:3px 8px; border-radius:4px;
+  font-size:10px; font-weight:500;
+}
+.pill-owner   { background:rgba(168,85,247,0.15); color:var(--purple); border:1px solid rgba(168,85,247,0.3); }
+.pill-client  { background:rgba(0,200,255,0.1);    color:var(--accent);  border:1px solid rgba(0,200,255,0.25); }
+.pill-partner { background:rgba(245,166,35,0.12); color:var(--gold);   border:1px solid rgba(245,166,35,0.3); }
+
+/* payment steps */
+.payment-steps { display:flex; flex-direction:column; gap:5px; }
+.payment-step {
+  display:flex; align-items:center; gap:10px;
+  padding:6px 10px; border-radius:5px;
+  background: var(--bg); border:1px solid var(--border);
+  font-size:11px; color: var(--text2);
+}
+.payment-pct {
+  font-family:'Rajdhani', sans-serif;
+  font-weight:700; font-size:16px; color:var(--gold);
+  min-width:36px;
+}
+
+/* location chip */
+.location-link {
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:11px; color: var(--accent);
+  text-decoration:none;
+  transition: color 0.2s;
+}
+.location-link:hover { color: var(--text); }
+.location-link::before { content:'📍'; font-size:12px; }
+
+/* ── PIPELINE SECTION ── */
+.section-heading {
+  display:flex; align-items:center; gap:14px;
+  margin: 40px 32px 0;
+  position:relative; z-index:1;
+}
+.section-heading-title {
+  font-family:'Rajdhani', sans-serif;
+  font-weight:700; font-size:22px;
+  letter-spacing:3px; text-transform:uppercase;
+  color: var(--text);
+  white-space:nowrap;
+}
+.section-heading-line {
+  flex:1; height:1px;
+  background: linear-gradient(90deg, var(--border2), transparent);
+}
+.section-heading-tag {
+  font-family:'IBM Plex Mono', monospace;
+  font-size:10px; color: var(--purple);
+  letter-spacing:1.5px; text-transform:uppercase;
+  border:1px solid rgba(168,85,247,0.3);
+  background: rgba(168,85,247,0.08);
+  padding:4px 10px; border-radius:12px;
+  white-space:nowrap;
+}
+
+.pipeline-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap:20px;
+  margin: 20px 32px 48px;
+  position:relative; z-index:1;
+}
+.pipeline-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow:hidden;
+  transition: all 0.3s ease;
+  animation: card-in 0.5s ease both;
+  position:relative;
+  border-style: dashed;
+}
+.pipeline-card:hover {
+  border-color: var(--purple);
+  border-style: solid;
+  box-shadow: 0 0 20px rgba(168,85,247,0.12), 0 8px 32px rgba(0,0,0,0.4);
+  transform: translateY(-3px);
+}
+.status-pipeline {
+  background:rgba(168,85,247,0.12); color:var(--purple); border:1px solid rgba(168,85,247,0.3);
+}
+.first-flag {
+  display:flex; align-items:center; gap:8px;
+  margin-top:12px;
+  padding:8px 12px;
+  background: rgba(168,85,247,0.06);
+  border: 1px solid rgba(168,85,247,0.25);
+  border-radius:6px;
+  font-size:11px; color: var(--purple); font-weight:500;
+}
+.first-flag::before { content:'🚀'; font-size:13px; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent2); }
+
+/* ── RESPONSIVE ── */
+@media (max-width:900px) {
+  .charts-row { grid-template-columns:1fr; }
+  .projects-grid { grid-template-columns:1fr; margin:16px; }
+  .kpi-bar { margin:16px; }
+  .filter-bar { margin:16px; }
+  .hero { padding:32px 16px 24px; }
+  header { padding:0 16px; }
+  .hero-title { font-size:28px; }
+  .charts-row { margin:16px; }
+  .section-heading { margin:32px 16px 0; }
+  .pipeline-grid { margin:16px; }
+}
+@media (max-width:600px){
+  .info-grid { grid-template-columns:1fr; }
+  .header-subtitle { display:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="pulse-logo">
+    <img src="https://cdn.imgtree.co/images/GarEIOSH.png" alt="Pulse Logo">
+  </div>
+  <div class="header-logo">OT-GDC<span>-DE</span></div>
+  <div class="header-divider"></div>
+  <div class="header-subtitle">HUAWEI PROJECTS DASHBOARD · 2025–2026</div>
+  <div class="header-right">
+    <div class="badge-live">LIVE</div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-title">Huawei Telecom Projects</div>
+  <div class="hero-meta">
+    <div class="meta-item">Project Manager: <strong>Mahmoud Taha</strong></div>
+    <div class="meta-item">Technical Team leader: <strong>Ahmed ElNemr</strong></div>
+    <div class="meta-item">Technology: <strong>Huawei OptiXtrans E6616</strong></div>
+    <div class="meta-item">Scope: <strong>Telecom Networks · Power Substations</strong></div>
+  </div>
+</div>
+
+<!-- KPI BAR -->
+<div class="kpi-bar">
+  <div class="kpi-card" style="animation-delay:0.1s">
+    <div class="kpi-label">Total Projects</div>
+    <div class="kpi-value">6</div>
+    <div class="kpi-sub">Active Substation Projects</div>
+  </div>
+  <div class="kpi-card" style="animation-delay:0.15s">
+    <div class="kpi-label">Total Portfolio Value</div>
+    <div class="kpi-value gold">$ 2.48M</div>
+    <div class="kpi-sub">Combined Contract Value</div>
+  </div>
+  <div class="kpi-card" style="animation-delay:0.2s">
+    <div class="kpi-label">FAT Complete</div>
+    <div class="kpi-value green">2</div>
+    <div class="kpi-sub">Factory Acceptance Tests Done</div>
+  </div>
+  <div class="kpi-card" style="animation-delay:0.25s">
+    <div class="kpi-label">In Progress</div>
+    <div class="kpi-value" style="color:var(--gold)">1</div>
+    <div class="kpi-sub">FAT In Progress</div>
+  </div>
+  <div class="kpi-card" style="animation-delay:0.3s">
+    <div class="kpi-label">Technology Partner</div>
+    <div class="kpi-value purple" style="font-size:20px;padding-top:4px">Huawei</div>
+    <div class="kpi-sub">OptiXtrans E6616 · MPLS · DWDM</div>
+  </div>
+  <div class="kpi-card" style="animation-delay:0.35s">
+    <div class="kpi-label">Pipeline Opportunities</div>
+    <div class="kpi-value" style="color:var(--purple)">4</div>
+    <div class="kpi-sub">Early-Stage / Not Yet Contracted</div>
+  </div>
+</div>
+
+<!-- CHARTS ROW -->
+<div class="charts-row">
+  <div class="chart-card">
+    <div class="chart-title">Project Value (EGP)</div>
+    <canvas id="chartValue" height="200"></canvas>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">FAT Status</div>
+    <canvas id="chartFAT" height="200"></canvas>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Owner / Developer Breakdown</div>
+    <canvas id="chartOwner" height="200"></canvas>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <div class="filter-label">Filter By:</div>
+  <button class="filter-btn active" data-filter="all" onclick="filterCards('all',this)">All Projects</button>
+  <button class="filter-btn" data-filter="FAT Done" onclick="filterCards('FAT Done',this)">✓ FAT Done</button>
+  <button class="filter-btn" data-filter="FAT in Progress" onclick="filterCards('FAT in Progress',this)">⟳ FAT In Progress</button>
+  <button class="filter-btn" data-filter="FAT Pending" onclick="filterCards('FAT Pending',this)">○ FAT Pending</button>
+  <button class="filter-btn" data-filter="EGMAC" onclick="filterCards('EGMAC',this)">EGMAC</button>
+  <button class="filter-btn" data-filter="ENERGYA" onclick="filterCards('ENERGYA',this)">ENERGYA</button>
+  <button class="filter-btn" data-filter="MADKOUR" onclick="filterCards('MADKOUR',this)">MADKOUR</button>
+  <button class="filter-btn" data-filter="Al Kharafi" onclick="filterCards('Al Kharafi',this)">Al Kharafi</button>
+</div>
+
+<!-- PROJECT CARDS GRID -->
+<div class="projects-grid" id="projectsGrid">
+
+  <!-- ══════════════════════════════ CARD 1: IBNI BETAK ══════════════════════════════ -->
+  <div class="project-card" data-fat="FAT Done" data-owner="EGMAC">
+    <div class="card-header">
+      <div class="card-number">01</div>
+      <div class="card-title-area">
+        <div class="card-title">
+          <a href="https://gizasystems.sharepoint.com/:f:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-055%20EGEMAC-Ibni%20Beitk%20SS?csf=1&web=1&e=ANC6ch" target="_blank">Ibni Betak 66/22 kv SS</a>
+        </div>
+        <div class="card-code">GSP07314</div>
+      </div>
+      <div class="status-badge status-done">FAT Done</div>
+    </div>
+    <div class="card-body">
+
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-item-key">GS TPE</div>
+          <div class="info-item-val">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Voltage</div>
+          <div class="info-item-val highlight">66/22 kV</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Location</div>
+          <div class="info-item-val">
+            <a href="https://maps.app.goo.gl/Rrewvo3veWZCiJvG8" target="_blank" class="location-link">Industrial Zone, October</a>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Timeline</div>
+          <div class="info-item-val">9 Months</div>
+        </div>
+      </div>
+
+      <div class="value-row">
+        <div class="value-label">Value</div>
+        <div class="value-amount">299,482</div>
+        <div class="value-bar-track"><div class="value-bar-fill" data-pct="44"></div></div>
+      </div>
+
+      <div class="value-row progress-row">
+        <div class="value-label">Progress</div>
+        <div class="value-amount progress-amount">75%</div>
+        <div class="value-bar-track"><div class="value-bar-fill" data-pct="75"></div></div>
+      </div>
+
+      <div class="section-group">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          🧭 Stage Tracker (9/12)
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="milestone-track">
+              <div class="milestone-step done" title="1. Review Tender Package">1</div>
+              <div class="milestone-step done" title="2. Kickoff Meeting">2</div>
+              <div class="milestone-step done" title="3. Site Survey">3</div>
+              <div class="milestone-step done" title="4. Submit LLD">4</div>
+              <div class="milestone-step done" title="5. Submit ITP">5</div>
+              <div class="milestone-step done" title="6. FAT">6</div>
+              <div class="milestone-step done" title="7. Material Inspection">7</div>
+              <div class="milestone-step done" title="8. Material Delivery">8</div>
+              <div class="milestone-step done" title="9. Execution">9</div>
+              <div class="milestone-step current" title="10. Commissioning">10</div>
+              <div class="milestone-step" title="11. SAT">11</div>
+              <div class="milestone-step" title="12. Project Closure">12</div>
+            </div>
+            <div class="milestone-legend">
+              <span><span class="dot done"></span>Done</span>
+              <span><span class="dot current"></span>Current</span>
+              <span><span class="dot pending"></span>Pending</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stakeholder-row">
+        <span class="stakeholder-pill pill-owner">Owner: EGMAC</span>
+        <span class="stakeholder-pill pill-client">Client: NUCA</span>
+        <span class="stakeholder-pill pill-partner">Partner: Huawei</span>
+      </div>
+
+      <!-- Documents Section -->
+      <div class="section-group">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          📄 Documents &amp; Links
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="doc-links">
+              <a href="https://gizasystems.sharepoint.com/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/Forms/AllItems.aspx?viewid=7389d6fb%2Dc83d%2D47e3%2D99e0%2D24c1c58e312c&csf=1&CID=91d0080e%2Dbaee%2D4db4%2Dbf30%2D161445bcc159&FolderCTID=0x0120007C4352E1D7004D499503C111B1657CDA&id=%2Fsites%2FGizasystems%20New%2FGiza%5FSystems%5FParent%5FSite%2FTAndD%2FDE%5FTO%5FProjects%5F2026%2F2025%2D055%20EGEMAC%2DIbni%20Beitk%20SS%2F2%2DLog%2F1%2DDE%2F00%2DDraft%2F02%2DProject%20Initiation%2F0%2DTender%2FTELECOMM%2E%20OCR%2Epdf&parent=%2Fsites%2FGizasystems%20New%2FGiza%5FSystems%5FParent%5FSite%2FTAndD%2FDE%5FTO%5FProjects%5F2026%2F2025%2D055%20EGEMAC%2DIbni%20Beitk%20SS%2F2%2DLog%2F1%2DDE%2F00%2DDraft%2F02%2DProject%20Initiation%2F0%2DTender" target="_blank" class="doc-link external">
+                <span class="doc-icon">📋</span><span class="doc-name">EETC Technical Specifications</span><span class="doc-type">SharePoint</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-055%20EGEMAC-Ibni%20Beitk%20SS/1-Received%20From%20presales/1-Ibni%20Beitk%20-%20GS%20-%20EGEMAC/GS_EBNI%20BEITAK_GT_SPECS_PO_Rev07.pdf?csf=1&web=1&e=C5qHcc" target="_blank" class="doc-link external">
+                <span class="doc-icon">💼</span><span class="doc-name">GS Commercial Offer</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-055%20EGEMAC-Ibni%20Beitk%20SS/1-Received%20From%20presales/1-Ibni%20Beitk%20-%20GS%20-%20EGEMAC/GS_EBNI%20BEITAK_GT_SPECS_PO_Rev07.pdf?csf=1&web=1&e=C5qHcc" target="_blank" class="doc-link external">
+                <span class="doc-icon">🔧</span><span class="doc-name">GS Technical Offer</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-055%20EGEMAC-Ibni%20Beitk%20SS/1-Received%20From%20presales/1-Ibni%20Beitk%20-%20GS%20-%20EGEMAC/Ibni%20Beitk%20-%20GS%20-%20EGEMAC/PO/Giza%20System%2019-66KV-2024%20Ibni%20Betak.pdf?csf=1&web=1&e=fmgrLH" target="_blank" class="doc-link external">
+                <span class="doc-icon">📜</span><span class="doc-name">Giza System PO — 18/12/2024</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-055%20EGEMAC-Ibni%20Beitk%20SS/2-Log/1-DE/00-Draft/08-Equipment%20Design%20LLD/Rev.02/IBNI%20BEITK-7_LLD_Ver_02.pdf?csf=1&web=1&e=JCE1vc" target="_blank" class="doc-link external">
+                <span class="doc-icon">📐</span><span class="doc-name">LLD (Rev.02)</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-055%20EGEMAC-Ibni%20Beitk%20SS/1-Received%20From%20presales/1-Ibni%20Beitk%20-%20GS%20-%20EGEMAC/GS_EBNI%20BEITAK_GT_SPECS_PO_Rev07.pdf?csf=1&web=1&e=C5qHcc" target="_blank" class="doc-link external">
+                <span class="doc-icon">📅</span><span class="doc-name">Guarantee Schedule</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:x:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-055%20EGEMAC-Ibni%20Beitk%20SS/2-Log/1-DE/00-Draft/03-Project%20Initiation/5-P%26L/IbniBetak%20-%20Ibni%20Beitk%20-%20P%26L%20Rev12.xlsb?d=w33ccca260ffd4d71ba5a5de53ec1324a&csf=1&web=1&e=bv8knT" target="_blank" class="doc-link external">
+                <span class="doc-icon">💹</span><span class="doc-name">P&amp;L Rev.12</span><span class="doc-type">XLSB</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:x:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-055%20EGEMAC-Ibni%20Beitk%20SS/2-Log/1-DE/06-Submittals/01-LLD/Rev.02%20(Approved)/02-Sent%20(November%209,2025)/IbniBeitk_CRS_November%209,2025.xlsx?d=w0236af2ed9da4cc5886f670f58dd7be4&csf=1&web=1&e=hAg1pc" target="_blank" class="doc-link external">
+                <span class="doc-icon">📝</span><span class="doc-name">CRS Latest Version</span><span class="doc-type">XLSX</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:x:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-055%20EGEMAC-Ibni%20Beitk%20SS/2-Log/1-DE/05-DCS/IbniBeitk%207-DCS.xlsx?d=w89a28ceab6804ad8a9c164c06f7c4aaa&csf=1&web=1&e=1KA8JO" target="_blank" class="doc-link external">
+                <span class="doc-icon">🗃️</span><span class="doc-name">DCS Latest Version</span><span class="doc-type">XLSX</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:x:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-055%20EGEMAC-Ibni%20Beitk%20SS/2-Log/1-DE/07-Log%20Sheet/EGMAC_IbniBeitk7-Project%20Log%20(January%206,2026).xlsx?d=wa27a5001005d4aa682c410a292fd55da&csf=1&web=1&e=5E77xZ" target="_blank" class="doc-link external">
+                <span class="doc-icon">📊</span><span class="doc-name">Log Sheet Latest Version</span><span class="doc-type">XLSX</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Section -->
+      <div class="section-group" style="margin-top:6px">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          💰 Payment Structure
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="payment-steps">
+              <div class="payment-step"><div class="payment-pct">25%</div> Down Payment against LG (CBE Rate)</div>
+              <div class="payment-step"><div class="payment-pct">65%</div> Components Delivery (CBE Rate)</div>
+              <div class="payment-step"><div class="payment-pct">10%</div> Project Testing &amp; Commissioning (CBE Rate)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SPOC -->
+      <div class="section-group" style="margin-top:6px">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          👤 SPOC — Developer Contact
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="detail-list"><li>Samar (EGMAC)</li></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════ CARD 2: EL REKABA ══════════════════════════════ -->
+  <div class="project-card" data-fat="FAT in Progress" data-owner="ENERGYA">
+    <div class="card-header">
+      <div class="card-number">02</div>
+      <div class="card-title-area">
+        <div class="card-title">
+          <a href="https://gizasystems.sharepoint.com/:f:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-060%20Energya-El%20Rekabah%20El%20Edarya%20SS?csf=1&web=1&e=aTnT8K" target="_blank">El Rekaba 66/22 kv SS</a>
+        </div>
+        <div class="card-code">GSP07498</div>
+      </div>
+      <div class="status-badge status-progress">FAT In Progress</div>
+    </div>
+    <div class="card-body">
+
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-item-key">GS TPE</div>
+          <div class="info-item-val">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Voltage</div>
+          <div class="info-item-val highlight">66/22 kV</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Location</div>
+          <div class="info-item-val">6 October City, Giza</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Timeline</div>
+          <div class="info-item-val">5–7 Months (post approvals)</div>
+        </div>
+      </div>
+
+      <div class="value-row">
+        <div class="value-label">Value</div>
+        <div class="value-amount">310,000</div>
+        <div class="value-bar-track"><div class="value-bar-fill" data-pct="46"></div></div>
+      </div>
+
+      <div class="value-row progress-row">
+        <div class="value-label">Progress</div>
+        <div class="value-amount progress-amount">42%</div>
+        <div class="value-bar-track"><div class="value-bar-fill" data-pct="42"></div></div>
+      </div>
+
+      <div class="section-group">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          🧭 Stage Tracker (5/12)
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="milestone-track">
+              <div class="milestone-step done" title="1. Review Tender Package">1</div>
+              <div class="milestone-step done" title="2. Kickoff Meeting">2</div>
+              <div class="milestone-step done" title="3. Site Survey">3</div>
+              <div class="milestone-step done" title="4. Submit LLD">4</div>
+              <div class="milestone-step done" title="5. Submit ITP">5</div>
+              <div class="milestone-step current" title="6. FAT">6</div>
+              <div class="milestone-step" title="7. Material Inspection">7</div>
+              <div class="milestone-step" title="8. Material Delivery">8</div>
+              <div class="milestone-step" title="9. Execution">9</div>
+              <div class="milestone-step" title="10. Commissioning">10</div>
+              <div class="milestone-step" title="11. SAT">11</div>
+              <div class="milestone-step" title="12. Project Closure">12</div>
+            </div>
+            <div class="milestone-legend">
+              <span><span class="dot done"></span>Done</span>
+              <span><span class="dot current"></span>Current</span>
+              <span><span class="dot pending"></span>Pending</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stakeholder-row">
+        <span class="stakeholder-pill pill-owner">Owner: ENERGYA</span>
+        <span class="stakeholder-pill pill-client">Client: NUCA</span>
+        <span class="stakeholder-pill pill-partner">Partner: Huawei</span>
+      </div>
+
+      <div class="section-group">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          📄 Documents &amp; Links
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="doc-links">
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-060%20Energya-El%20Rekabah%20El%20Edarya%20SS/Received%20From%20Presales/0a-2025-09-24/El-Rekaba%20El-Edarya%20Submission/Documents/V2.S8%20Telecom.%20%26%20SCADA%20Sys.%20(1)%20OCR.pdf?csf=1&web=1&e=uvcvzq" target="_blank" class="doc-link external">
+                <span class="doc-icon">📋</span><span class="doc-name">EETC Technical Specifications</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-060%20Energya-El%20Rekabah%20El%20Edarya%20SS/Received%20From%20Presales/0a-2025-09-24/El-Rekaba%20El-Edarya%20Submission/PO/PO%2083%20SSL%20-%202025%20(%20GIZA%20SYSTEM%20).pdf?csf=1&web=1&e=a64qfB" target="_blank" class="doc-link external">
+                <span class="doc-icon">📜</span><span class="doc-name">ENERGYA PO 83 SSL — 21/09/2025</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-060%20Energya-El%20Rekabah%20El%20Edarya%20SS/Log/DE/4-Submittals/02-Huawei%20Offer/8-%20Recieved%20HU%20to%20Energya%20December%2025,2026/El-Rekaba%20ElEdarya%2066KV%20-%20HLD%20V2.1.pdf?csf=1&web=1&e=57HvIw" target="_blank" class="doc-link external">
+                <span class="doc-icon">📐</span><span class="doc-name">HLD (V2.1)</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-060%20Energya-El%20Rekabah%20El%20Edarya%20SS/Log/DE/4-Submittals/01-LLD/Energya_EPS_EETC/7-%20Sent%20GS%20December%2028,2025/El%20Rekaba%20220-66-22%20kV_LLD_Ver_02_28122025.pdf?csf=1&web=1&e=HQSfwL" target="_blank" class="doc-link external">
+                <span class="doc-icon">📐</span><span class="doc-name">LLD (Ver 02 — 28/12/2025)</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-060%20Energya-El%20Rekabah%20El%20Edarya%20SS/Log/DE/00-Drafts/Guarantee%20Schedules/El-Rekaba%20GS%20Ver4.0.pdf?csf=1&web=1&e=TFOVkn" target="_blank" class="doc-link external">
+                <span class="doc-icon">📅</span><span class="doc-name">Guarantee Schedule (Ver 4.0)</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:x:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-060%20Energya-El%20Rekabah%20El%20Edarya%20SS/Received%20From%20Presales/3-2025-10-21/ElRekaba%20ElEdarya%20-%20P%26L%20Rev2.xlsb?d=w99ecd07a209a4aac9cddfd20d7e8133f&csf=1&web=1&e=7Hn00z" target="_blank" class="doc-link external">
+                <span class="doc-icon">💹</span><span class="doc-name">P&amp;L Rev.2</span><span class="doc-type">XLSB</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:x:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-060%20Energya-El%20Rekabah%20El%20Edarya%20SS/Log/DE/00-Drafts/CRS/El%20Rekaba_El%20Edariah_CRS_15012026.xlsx?d=wc523cff5dfd246068b8a491eb060a01c&csf=1&web=1&e=BuRIXS" target="_blank" class="doc-link external">
+                <span class="doc-icon">📝</span><span class="doc-name">CRS — 15/01/2026</span><span class="doc-type">XLSX</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:x:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-060%20Energya-El%20Rekabah%20El%20Edarya%20SS/Log/DE/2-DCS/ElRekaba%20ElEdariah%20DCS.xlsx?d=w8a617be56eaf48149b9121563b2d0de5&csf=1&web=1&e=JQF0tj" target="_blank" class="doc-link external">
+                <span class="doc-icon">🗃️</span><span class="doc-name">DCS — ElRekaba ElEdariah</span><span class="doc-type">XLSX</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:x:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-060%20Energya-El%20Rekabah%20El%20Edarya%20SS/Log/DE/5-%20Log%20sheet/ENERGYA_EL%20REKABAH%20EL%20EDARYA%20SS-Project%20Log.xlsx?d=wbb3ea873847a42f0b451248155848c6d&csf=1&web=1&e=AYKOq" target="_blank" class="doc-link external">
+                <span class="doc-icon">📊</span><span class="doc-name">Project Log Sheet</span><span class="doc-type">XLSX</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group" style="margin-top:6px">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          💰 Payment Structure
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="payment-steps">
+              <div class="payment-step"><div class="payment-pct">35%</div> Advance payment against performance guarantee</div>
+              <div class="payment-step"><div class="payment-pct">20%</div> After successful FAT testing</div>
+              <div class="payment-step"><div class="payment-pct">35%</div> Deferred 30 days from delivery</div>
+              <div class="payment-step"><div class="payment-pct">10%</div> After completion of installation &amp; commissioning</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group" style="margin-top:6px">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          👤 SPOC — Developer Contact
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="detail-list"><li>Marwa Ali — +2 01031100735 (ENERGYA)</li></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════ CARD 3: PS4 ══════════════════════════════ -->
+  <div class="project-card" data-fat="FAT Done" data-owner="Al Kharafi">
+    <div class="card-header">
+      <div class="card-number">03</div>
+      <div class="card-title-area">
+        <div class="card-title">
+          <a href="https://gizasystems.sharepoint.com/:f:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-056%20Kharafi-PS4%20SS?csf=1&web=1&e=GEWzZh" target="_blank">PS4 66/11 kv SS</a>
+        </div>
+        <div class="card-code">GSP07421</div>
+      </div>
+      <div class="status-badge status-done">FAT Done</div>
+    </div>
+    <div class="card-body">
+
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-item-key">GS TPE</div>
+          <div class="info-item-val">Kareem Emad</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Voltage</div>
+          <div class="info-item-val highlight">66/11 kV</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Location</div>
+          <div class="info-item-val">
+            <a href="https://maps.app.goo.gl/gd3Q6rsK3skSbMu48" target="_blank" class="location-link">New Administrative Capital</a>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Timeline</div>
+          <div class="info-item-val">5–7 Months (post approvals)</div>
+        </div>
+      </div>
+
+      <div class="value-row">
+        <div class="value-label">Value</div>
+        <div class="value-amount">420,000</div>
+        <div class="value-bar-track"><div class="value-bar-fill" data-pct="62"></div></div>
+      </div>
+
+      <div class="value-row progress-row">
+        <div class="value-label">Progress</div>
+        <div class="value-amount progress-amount">67%</div>
+        <div class="value-bar-track"><div class="value-bar-fill" data-pct="67"></div></div>
+      </div>
+
+      <div class="section-group">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          🧭 Stage Tracker (8/12)
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="milestone-track">
+              <div class="milestone-step done" title="1. Review Tender Package">1</div>
+              <div class="milestone-step done" title="2. Kickoff Meeting">2</div>
+              <div class="milestone-step done" title="3. Site Survey">3</div>
+              <div class="milestone-step done" title="4. Submit LLD">4</div>
+              <div class="milestone-step done" title="5. Submit ITP">5</div>
+              <div class="milestone-step done" title="6. FAT">6</div>
+              <div class="milestone-step done" title="7. Material Inspection">7</div>
+              <div class="milestone-step done" title="8. Material Delivery">8</div>
+              <div class="milestone-step current" title="9. Execution">9</div>
+              <div class="milestone-step" title="10. Commissioning">10</div>
+              <div class="milestone-step" title="11. SAT">11</div>
+              <div class="milestone-step" title="12. Project Closure">12</div>
+            </div>
+            <div class="milestone-legend">
+              <span><span class="dot done"></span>Done</span>
+              <span><span class="dot current"></span>Current</span>
+              <span><span class="dot pending"></span>Pending</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stakeholder-row">
+        <span class="stakeholder-pill pill-owner">Owner: Al Kharafi</span>
+        <span class="stakeholder-pill pill-client">Client: NUCA</span>
+        <span class="stakeholder-pill pill-partner">Partner: Huawei</span>
+      </div>
+
+      <div class="section-group">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          📄 Documents &amp; Links
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="doc-links">
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-056%20Kharafi-PS4%20SS/Received%20From%20Presales/1-2025_06_16/PS4%20Submission/Documents/Specs/Telecom.pdf?csf=1&web=1&e=z170zZ" target="_blank" class="doc-link external">
+                <span class="doc-icon">📋</span><span class="doc-name">EETC Technical Specifications</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-056%20Kharafi-PS4%20SS/Received%20From%20Presales/5B-2025_06_26/OTC-%20PS4%20-%20Huawie%20-Telecom%20System-Rev001-KN%20signed%26%20stamped.pdf?csf=1&web=1&e=z7Tt0r" target="_blank" class="doc-link external">
+                <span class="doc-icon">📜</span><span class="doc-name">PO — 15/06/2025 (Kharafi Signed)</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-056%20Kharafi-PS4%20SS/Log/DE/00-%20Draft/Low%20Level%20Design(LLD)/6-%20PS4_%20Equipment%20Design%20LLD_Rev3.0.pdf?csf=1&web=1&e=6NpRUZ" target="_blank" class="doc-link external">
+                <span class="doc-icon">📐</span><span class="doc-name">LLD (Rev 3.0)</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:w:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-056%20Kharafi-PS4%20SS/Log/DE/00-%20Draft/GS%20PS4%20V2.docx?d=w321270bea79f4e37b391439c828eb9f6&csf=1&web=1&e=h5aHL1" target="_blank" class="doc-link external">
+                <span class="doc-icon">📅</span><span class="doc-name">Guarantee Schedule (V2)</span><span class="doc-type">DOCX</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:x:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-056%20Kharafi-PS4%20SS/Received%20From%20Presales/5B-2025_06_26/COF%20-%20PS4%20-%20P%26L%20Rev5.xlsb?d=wb27bbe816b934631bc4aeef08d023dae&csf=1&web=1&e=nIb6dM" target="_blank" class="doc-link external">
+                <span class="doc-icon">💹</span><span class="doc-name">P&amp;L Rev.5</span><span class="doc-type">XLSB</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:x:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-056%20Kharafi-PS4%20SS/Log/DE/00-%20Draft/CRS/With%20Kharafi/PS4_CRS%20-%20Updated.xlsx?d=wbca3ef7aa4714ef4bc046b6b5817be77&csf=1&web=1&e=ZyoW7V" target="_blank" class="doc-link external">
+                <span class="doc-icon">📝</span><span class="doc-name">CRS Latest Version</span><span class="doc-type">XLSX</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:x:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-056%20Kharafi-PS4%20SS/Log/DE/2-%20DCS/PS4%20DCS.xlsx?d=w63ecf9ab5ef84340a714eec1c7e82303&csf=1&web=1&e=ZyoW7V" target="_blank" class="doc-link external">
+                <span class="doc-icon">🗃️</span><span class="doc-name">DCS Latest Version</span><span class="doc-type">XLSX</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:x:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-056%20Kharafi-PS4%20SS/Log/DE/5-%20Log/PS4-Log.xlsx?d=w983548b34aa24bd7b38d31503ee09d28&csf=1&web=1&e=4bLTes" target="_blank" class="doc-link external">
+                <span class="doc-icon">📊</span><span class="doc-name">Log Sheet Latest Version</span><span class="doc-type">XLSX</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group" style="margin-top:6px">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          💰 Payment Structure
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="payment-steps">
+              <div class="payment-step"><div class="payment-pct">35%</div> Advance payment against performance guarantee</div>
+              <div class="payment-step"><div class="payment-pct">20%</div> After successful FAT testing</div>
+              <div class="payment-step"><div class="payment-pct">35%</div> Deferred 30 days from delivery</div>
+              <div class="payment-step"><div class="payment-pct">10%</div> After completion of installation &amp; commissioning</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group" style="margin-top:6px">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          👤 SPOC — Developer Contact
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="detail-list"><li>Neama Mohamed — +201070392244 (Al Kharafi)</li></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════ CARD 4: WATER PUMPS ══════════════════════════════ -->
+  <div class="project-card" data-fat="FAT Pending" data-owner="EGMAC">
+    <div class="card-header">
+      <div class="card-number">04</div>
+      <div class="card-title-area">
+        <div class="card-title">
+          <a href="https://gizasystems.sharepoint.com/:f:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2025-057%20EGEMAC-Water%20Pumps%20SS?csf=1&web=1&e=9a5Ed8" target="_blank">Water Pumps 66/11 kv SS</a>
+        </div>
+        <div class="card-code">Not Registered Yet</div>
+      </div>
+      <div class="status-badge status-pending">FAT Pending</div>
+    </div>
+    <div class="card-body">
+
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-item-key">GS TPE</div>
+          <div class="info-item-val">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Voltage</div>
+          <div class="info-item-val highlight">66/11 kV</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Location</div>
+          <div class="info-item-val">5th District, Cairo</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Timeline</div>
+          <div class="info-item-val">10 Months (from down payment)</div>
+        </div>
+      </div>
+
+      <div class="value-row">
+        <div class="value-label">Value</div>
+        <div class="value-amount">685,000</div>
+        <div class="value-bar-track"><div class="value-bar-fill" data-pct="100"></div></div>
+      </div>
+
+      <div class="value-row progress-row">
+        <div class="value-label">Progress</div>
+        <div class="value-amount progress-amount">8%</div>
+        <div class="value-bar-track"><div class="value-bar-fill" data-pct="8"></div></div>
+      </div>
+
+      <div class="section-group">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          🧭 Stage Tracker (1/12)
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="milestone-track">
+              <div class="milestone-step done" title="1. Review Tender Package">1</div>
+              <div class="milestone-step current" title="2. Kickoff Meeting">2</div>
+              <div class="milestone-step" title="3. Site Survey">3</div>
+              <div class="milestone-step" title="4. Submit LLD">4</div>
+              <div class="milestone-step" title="5. Submit ITP">5</div>
+              <div class="milestone-step" title="6. FAT">6</div>
+              <div class="milestone-step" title="7. Material Inspection">7</div>
+              <div class="milestone-step" title="8. Material Delivery">8</div>
+              <div class="milestone-step" title="9. Execution">9</div>
+              <div class="milestone-step" title="10. Commissioning">10</div>
+              <div class="milestone-step" title="11. SAT">11</div>
+              <div class="milestone-step" title="12. Project Closure">12</div>
+            </div>
+            <div class="milestone-legend">
+              <span><span class="dot done"></span>Done</span>
+              <span><span class="dot current"></span>Current</span>
+              <span><span class="dot pending"></span>Pending</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stakeholder-row">
+        <span class="stakeholder-pill pill-owner">Owner: EGMAC</span>
+        <span class="stakeholder-pill pill-client">Client: NUCA</span>
+        <span class="stakeholder-pill pill-partner">Partner: Huawei</span>
+      </div>
+
+      <div class="section-group">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          📄 Documents &amp; Links (Local files noted)
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="doc-links">
+              <div class="doc-link" style="opacity:0.6;cursor:default">
+                <span class="doc-icon">📋</span><span class="doc-name">EETC Technical Specs</span><span class="doc-type">Local PDF</span>
+              </div>
+              <div class="doc-link" style="opacity:0.6;cursor:default">
+                <span class="doc-icon">📜</span><span class="doc-name">EGMAC PO — 29/07/2025</span><span class="doc-type">Local PDF</span>
+              </div>
+              <div class="doc-link" style="opacity:0.6;cursor:default">
+                <span class="doc-icon">📐</span><span class="doc-name">LLD (REV.01 — 13/11/2023)</span><span class="doc-type">Local PDF</span>
+              </div>
+              <div class="doc-link" style="opacity:0.6;cursor:default">
+                <span class="doc-icon">💹</span><span class="doc-name">Rwafaa P&amp;L Rev.1</span><span class="doc-type">Local XLSB</span>
+              </div>
+            </div>
+            <p style="font-size:10px;color:var(--text3);margin-top:8px;padding-left:4px">⚠ These files are stored locally on OneDrive — network links not available</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group" style="margin-top:6px">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          💰 Payment Structure
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="payment-steps">
+              <div class="payment-step"><div class="payment-pct">25%</div> Down Payment against LG (CBE Rate)</div>
+              <div class="payment-step"><div class="payment-pct">65%</div> Components Delivery (CBE Rate)</div>
+              <div class="payment-step"><div class="payment-pct">10%</div> Project Testing &amp; Commissioning (CBE Rate)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group" style="margin-top:6px">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          👤 SPOC — Developer Contact
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="detail-list"><li>(Developer/Main Contractor) PO (EGMAC)</li></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════ CARD 5: PS3 ══════════════════════════════ -->
+  <div class="project-card" data-fat="FAT Pending" data-owner="MADKOUR">
+    <div class="card-header">
+      <div class="card-number">05</div>
+      <div class="card-title-area">
+        <div class="card-title">
+          <a href="https://gizasystems.sharepoint.com/:f:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2026-071%20Madkour-PS3" target="_blank">PS3 S/S</a>
+        </div>
+        <div class="card-code">GSP07605</div>
+      </div>
+      <div class="status-badge status-pending">FAT Pending</div>
+    </div>
+    <div class="card-body">
+
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-item-key">GS TPE</div>
+          <div class="info-item-val">—</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Voltage</div>
+          <div class="info-item-val highlight">66/11 kV (SS)</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Location</div>
+          <div class="info-item-val">New Cairo</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Timeline</div>
+          <div class="info-item-val">6M delivery + 2M install</div>
+        </div>
+      </div>
+
+      <div class="value-row">
+        <div class="value-label">Value</div>
+        <div class="value-amount">381,900</div>
+        <div class="value-bar-track"><div class="value-bar-fill" data-pct="56"></div></div>
+      </div>
+
+      <div class="value-row progress-row">
+        <div class="value-label">Progress</div>
+        <div class="value-amount progress-amount">0%</div>
+        <div class="value-bar-track"><div class="value-bar-fill" data-pct="0"></div></div>
+      </div>
+
+      <div class="section-group">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          🧭 Stage Tracker (0/12)
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="milestone-track">
+              <div class="milestone-step current" title="1. Review Tender Package">1</div>
+              <div class="milestone-step" title="2. Kickoff Meeting">2</div>
+              <div class="milestone-step" title="3. Site Survey">3</div>
+              <div class="milestone-step" title="4. Submit LLD">4</div>
+              <div class="milestone-step" title="5. Submit ITP">5</div>
+              <div class="milestone-step" title="6. FAT">6</div>
+              <div class="milestone-step" title="7. Material Inspection">7</div>
+              <div class="milestone-step" title="8. Material Delivery">8</div>
+              <div class="milestone-step" title="9. Execution">9</div>
+              <div class="milestone-step" title="10. Commissioning">10</div>
+              <div class="milestone-step" title="11. SAT">11</div>
+              <div class="milestone-step" title="12. Project Closure">12</div>
+            </div>
+            <div class="milestone-legend">
+              <span><span class="dot done"></span>Done</span>
+              <span><span class="dot current"></span>Current</span>
+              <span><span class="dot pending"></span>Pending</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stakeholder-row">
+        <span class="stakeholder-pill pill-owner">Owner: MADKOUR</span>
+        <span class="stakeholder-pill pill-client">Client: ACUD</span>
+        <span class="stakeholder-pill pill-partner">Partner: Huawei</span>
+      </div>
+
+      <div class="section-group">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          📄 Documents &amp; Links
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="doc-links">
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2026-071%20Madkour-PS3/1-%20Recieved%20from%20Presales/1-%20Handover/Telecommunication.pdf?csf=1&web=1&e=OZHcdc" target="_blank" class="doc-link external">
+                <span class="doc-icon">📋</span><span class="doc-name">PS3 Telecommunications Specs</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2026-071%20Madkour-PS3/1-%20Recieved%20from%20Presales/1-%20Handover/GS/Commercial/GS_PS3%206611KV_Offer%20Commercial.pdf?csf=1&web=1&e=5SWAVr" target="_blank" class="doc-link external">
+                <span class="doc-icon">💼</span><span class="doc-name">GS Commercial Offer</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:f:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2026-071%20Madkour-PS3/1-%20Recieved%20from%20Presales/1-%20Handover/GS/Technical?csf=1&web=1&e=vOrFdU" target="_blank" class="doc-link external">
+                <span class="doc-icon">🔧</span><span class="doc-name">GS Technical Offer</span><span class="doc-type">SharePoint</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2026-071%20Madkour-PS3/1-%20Recieved%20from%20Presales/1-%20Handover/PO66347-PS3-Huawei-Signed.pdf?csf=1&web=1&e=SAvpcE" target="_blank" class="doc-link external">
+                <span class="doc-icon">📜</span><span class="doc-name">PO66347 — PS3 Huawei Signed</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:p:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2026-071%20Madkour-PS3/2-%20Log/1-%20DE/1-%20draft/Huawei%20offer%20HLD/Huawei%20technical%20proposal%20for%20PS3%20substation%20ver1.0.pptx?d=wf726e41766234db49fc31f85e38d2f36&csf=1&web=1&e=wJsVdb" target="_blank" class="doc-link external">
+                <span class="doc-icon">📐</span><span class="doc-name">HLD (PS3 Technical Proposal V1)</span><span class="doc-type">PPTX</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2026-071%20Madkour-PS3/1-%20Recieved%20from%20Presales/2-%20G%20Shedule/7-%20Sent%20from%20Presales%20to%20Hu%204%20March%202026/G-schedule%20Equipment%20_%20PS3%20Substation%20Filled%20with%20data.pdf?csf=1&web=1&e=KzXV1Y" target="_blank" class="doc-link external">
+                <span class="doc-icon">📅</span><span class="doc-name">PS3 Guarantee Schedule</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:x:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2026-071%20Madkour-PS3/1-%20Recieved%20from%20Presales/1-%20Handover/PS3%20P%26L%20Rev00.xlsb?d=w9c7a9dbd98f048ae9db935b4fe02420d&csf=1&web=1&e=5NqaWw" target="_blank" class="doc-link external">
+                <span class="doc-icon">💹</span><span class="doc-name">PS3 P&amp;L Rev00</span><span class="doc-type">XLSB</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:x:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2026-071%20Madkour-PS3/1-%20Recieved%20from%20Presales/1-%20Handover/GS/Technical/ps3%20BOQ%20conv.xls?d=wdf9a26e64a194f9eafba293018c671f8&csf=1&web=1&e=INeZGC" target="_blank" class="doc-link external">
+                <span class="doc-icon">📦</span><span class="doc-name">PS3 BOQ</span><span class="doc-type">XLS</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group" style="margin-top:6px">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          💰 Payment Structure
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="payment-steps">
+              <div class="payment-step"><div class="payment-pct">25%</div> Advanced Payment against LG in EGP</div>
+              <div class="payment-step"><div class="payment-pct">65%</div> Upon delivery and after successful FAT</div>
+              <div class="payment-step"><div class="payment-pct">10%</div> After testing &amp; commissioning (Huawei telecom scope)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group" style="margin-top:6px">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          👤 SPOC — Developer Contact
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="detail-list"><li>Mai Yehia — mai.yehia@madkour.com.eg (MADKOUR)</li></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════ CARD 6: S20 ══════════════════════════════ -->
+  <div class="project-card" data-fat="FAT Pending" data-owner="MADKOUR">
+    <div class="card-header">
+      <div class="card-number">06</div>
+      <div class="card-title-area">
+        <div class="card-title">
+          <a href="https://gizasystems.sharepoint.com/:f:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2026-072%20Madkour-S20" target="_blank">S20 S/S</a>
+        </div>
+        <div class="card-code">GSP07599</div>
+      </div>
+      <div class="status-badge status-pending">FAT Pending</div>
+    </div>
+    <div class="card-body">
+
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-item-key">GS TPE</div>
+          <div class="info-item-val">—</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Voltage</div>
+          <div class="info-item-val highlight">66/11 kV (SS)</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Location</div>
+          <div class="info-item-val">New Cairo</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Timeline</div>
+          <div class="info-item-val">6M delivery + 2M install</div>
+        </div>
+      </div>
+
+      <div class="value-row">
+        <div class="value-label">Value</div>
+        <div class="value-amount">381,900</div>
+        <div class="value-bar-track"><div class="value-bar-fill" data-pct="56"></div></div>
+      </div>
+
+      <div class="value-row progress-row">
+        <div class="value-label">Progress</div>
+        <div class="value-amount progress-amount">0%</div>
+        <div class="value-bar-track"><div class="value-bar-fill" data-pct="0"></div></div>
+      </div>
+
+      <div class="section-group">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          🧭 Stage Tracker (0/12)
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="milestone-track">
+              <div class="milestone-step current" title="1. Review Tender Package">1</div>
+              <div class="milestone-step" title="2. Kickoff Meeting">2</div>
+              <div class="milestone-step" title="3. Site Survey">3</div>
+              <div class="milestone-step" title="4. Submit LLD">4</div>
+              <div class="milestone-step" title="5. Submit ITP">5</div>
+              <div class="milestone-step" title="6. FAT">6</div>
+              <div class="milestone-step" title="7. Material Inspection">7</div>
+              <div class="milestone-step" title="8. Material Delivery">8</div>
+              <div class="milestone-step" title="9. Execution">9</div>
+              <div class="milestone-step" title="10. Commissioning">10</div>
+              <div class="milestone-step" title="11. SAT">11</div>
+              <div class="milestone-step" title="12. Project Closure">12</div>
+            </div>
+            <div class="milestone-legend">
+              <span><span class="dot done"></span>Done</span>
+              <span><span class="dot current"></span>Current</span>
+              <span><span class="dot pending"></span>Pending</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stakeholder-row">
+        <span class="stakeholder-pill pill-owner">Owner: MADKOUR</span>
+        <span class="stakeholder-pill pill-client">Client: ACUD</span>
+        <span class="stakeholder-pill pill-partner">Partner: Huawei</span>
+      </div>
+
+      <div class="section-group">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          📄 Documents &amp; Links
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="doc-links">
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2026-072%20Madkour-S20/1-%20Recieved%20from%20Presales/2-%20Comments%2017%20March%202026/telecom.pdf?csf=1&web=1&e=7qnyEd" target="_blank" class="doc-link external">
+                <span class="doc-icon">📋</span><span class="doc-name">S20 Telecommunication Specs</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2026-072%20Madkour-S20/1-%20Recieved%20from%20Presales/1-%20Handover/GS/Commercial/GS_S20%206611KV_Offer%20Commercial.pdf?csf=1&web=1&e=5ytYik" target="_blank" class="doc-link external">
+                <span class="doc-icon">💼</span><span class="doc-name">GS Commercial Offer</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:f:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2026-072%20Madkour-S20/1-%20Recieved%20from%20Presales/1-%20Handover/GS/Technical?csf=1&web=1&e=pZxXPt" target="_blank" class="doc-link external">
+                <span class="doc-icon">🔧</span><span class="doc-name">GS Technical Offer</span><span class="doc-type">SharePoint</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2026-072%20Madkour-S20/1-%20Recieved%20from%20Presales/1-%20Handover/PO/PO66348-S20-Huawei-Signed.pdf?csf=1&web=1&e=11ObdH" target="_blank" class="doc-link external">
+                <span class="doc-icon">📜</span><span class="doc-name">PO66348 — S20 Huawei Signed</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/Forms/AllItems.aspx?viewid=7389d6fb%2Dc83d%2D47e3%2D99e0%2D24c1c58e312c&csf=1&CID=91d0080e%2Dbaee%2D4db4%2Dbf30%2D161445bcc159&FolderCTID=0x0120007C4352E1D7004D499503C111B1657CDA&id=%2Fsites%2FGizasystems%20New%2FGiza%5FSystems%5FParent%5FSite%2FTAndD%2FDE%5FTO%5FProjects%5F2026%2F2026%2D072%20Madkour%2DS20%2F2%2D%20Log%2F1%2D%20DE%2F1%2D%20draft%2FHuawei%20offer%20HLD%2FHuawei%20technical%20proposal%20for%20S20%20substation%5FV2%2Epdf&parent=%2Fsites%2FGizasystems%20New%2FGiza%5FSystems%5FParent%5FSite%2FTAndD%2FDE%5FTO%5FProjects%5F2026%2F2026%2D072%20Madkour%2DS20%2F2%2D%20Log%2F1%2D%20DE%2F1%2D%20draft%2FHuawei%20offer%20HLD" target="_blank" class="doc-link external">
+                <span class="doc-icon">📐</span><span class="doc-name">HLD — S20 Technical Proposal V2</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2026-072%20Madkour-S20/1-%20Recieved%20from%20Presales/3-Reply%20on%20Huawei%20Offers%2025%20March%202026/S20-Guarantee%20Schedules%20-V3.pdf?csf=1&web=1&e=CHKszO" target="_blank" class="doc-link external">
+                <span class="doc-icon">📅</span><span class="doc-name">S20 Guarantee Schedule (V3)</span><span class="doc-type">PDF</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:x:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2026-072%20Madkour-S20/1-%20Recieved%20from%20Presales/1-%20Handover/S20%20P%26L%20Rev00.xlsb?d=w04041f8787ff415c9499e4ccff1c51ea&csf=1&web=1&e=lfRnNT" target="_blank" class="doc-link external">
+                <span class="doc-icon">💹</span><span class="doc-name">S20 P&amp;L Rev00</span><span class="doc-type">XLSB</span>
+              </a>
+              <a href="https://gizasystems.sharepoint.com/:b:/r/sites/Gizasystems%20New/Giza_Systems_Parent_Site/TAndD/DE_TO_Projects_2026/2026-072%20Madkour-S20/1-%20Recieved%20from%20Presales/1-%20Handover/GS/Technical/S20%20BOQ.pdf?csf=1&web=1&e=sL3RJH" target="_blank" class="doc-link external">
+                <span class="doc-icon">📦</span><span class="doc-name">S20 BOQ</span><span class="doc-type">PDF</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group" style="margin-top:6px">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          💰 Payment Structure
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="payment-steps">
+              <div class="payment-step"><div class="payment-pct">25%</div> Advanced Payment against LG in EGP</div>
+              <div class="payment-step"><div class="payment-pct">65%</div> Upon delivery and after successful FAT</div>
+              <div class="payment-step"><div class="payment-pct">10%</div> After testing &amp; commissioning (Huawei telecom scope)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group" style="margin-top:6px">
+        <button class="section-toggle" onclick="toggleSection(this)">
+          👤 SPOC — Developer Contact
+          <span class="arrow">▾</span>
+        </button>
+        <div class="section-content">
+          <div class="section-inner">
+            <div class="detail-list"><li>Mai Yehia — mai.yehia@madkour.com.eg (MADKOUR)</li></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- end projects grid -->
+
+<!-- PIPELINE OPPORTUNITIES SECTION -->
+<div class="section-heading">
+  <div class="section-heading-title">Pipeline Opportunities</div>
+  <div class="section-heading-line"></div>
+  <div class="section-heading-tag">Early Stage · Not Yet Contracted</div>
+</div>
+
+<div class="pipeline-grid" id="pipelineGrid">
+
+  <!-- ══════════════════════════════ PIPELINE 1: SAWARY ══════════════════════════════ -->
+  <div class="pipeline-card">
+    <div class="card-header">
+      <div class="card-number">P1</div>
+      <div class="card-title-area">
+        <div class="card-title">SAWARY Project</div>
+        <div class="card-code">Opportunity · Not Registered</div>
+      </div>
+      <div class="status-badge status-pipeline">Pipeline</div>
+    </div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-item-key">Contractor</div>
+          <div class="info-item-val highlight">MAN</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Region</div>
+          <div class="info-item-val">Alexandria</div>
+        </div>
+      </div>
+      <div class="stakeholder-row">
+        <span class="stakeholder-pill pill-owner">Contractor: MAN</span>
+        <span class="stakeholder-pill pill-client">Client Org: ARCC</span>
+        <span class="stakeholder-pill pill-partner">Partner: Huawei</span>
+      </div>
+      <div class="first-flag">First project in the ARCC Alexandria region</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════ PIPELINE 2: PS1 ══════════════════════════════ -->
+  <div class="pipeline-card">
+    <div class="card-header">
+      <div class="card-number">P2</div>
+      <div class="card-title-area">
+        <div class="card-title">PS1 Project</div>
+        <div class="card-code">Opportunity · Not Registered</div>
+      </div>
+      <div class="status-badge status-pipeline">Pipeline</div>
+    </div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-item-key">Contractor</div>
+          <div class="info-item-val highlight">EGMAC</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Region</div>
+          <div class="info-item-val">—</div>
+        </div>
+      </div>
+      <div class="stakeholder-row">
+        <span class="stakeholder-pill pill-owner">Contractor: EGMAC</span>
+        <span class="stakeholder-pill pill-client">Client: NUCA</span>
+        <span class="stakeholder-pill pill-partner">Partner: Huawei</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════ PIPELINE 3: BERNESHT ══════════════════════════════ -->
+  <div class="pipeline-card">
+    <div class="card-header">
+      <div class="card-number">P3</div>
+      <div class="card-title-area">
+        <div class="card-title">Bernesht Project</div>
+        <div class="card-code">Opportunity · Not Registered</div>
+      </div>
+      <div class="status-badge status-pipeline">Pipeline</div>
+    </div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-item-key">Contractor</div>
+          <div class="info-item-val highlight">MADKOUR</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Region</div>
+          <div class="info-item-val">—</div>
+        </div>
+      </div>
+      <div class="stakeholder-row">
+        <span class="stakeholder-pill pill-owner">Contractor: MADKOUR</span>
+        <span class="stakeholder-pill pill-client">Client: ACUD</span>
+        <span class="stakeholder-pill pill-partner">Partner: Huawei</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════ PIPELINE 4: WEST SOHAG ══════════════════════════════ -->
+  <div class="pipeline-card">
+    <div class="card-header">
+      <div class="card-number">P4</div>
+      <div class="card-title-area">
+        <div class="card-title">West Sohag Project</div>
+        <div class="card-code">Opportunity · Not Registered</div>
+      </div>
+      <div class="status-badge status-pipeline">Pipeline</div>
+    </div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-item-key">Contractor</div>
+          <div class="info-item-val highlight">—</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-key">Region</div>
+          <div class="info-item-val">Sohag, Upper Egypt</div>
+        </div>
+      </div>
+      <div class="stakeholder-row">
+        <span class="stakeholder-pill pill-client">Client Org: URCC</span>
+        <span class="stakeholder-pill pill-partner">Partner: Huawei</span>
+      </div>
+      <div class="first-flag">First project in the URCC Upper Egypt region</div>
+    </div>
+  </div>
+
+</div><!-- end pipeline grid -->
+
+<!-- CHART.JS CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ── CHART DEFAULTS ──
+Chart.defaults.color = '#7b9cc2';
+Chart.defaults.font.family = "'IBM Plex Mono', monospace";
+Chart.defaults.font.size = 10;
+
+const ACCENT = '#00c8ff';
+const GOLD   = '#f5a623';
+const GREEN  = '#22e07a';
+const PURPLE = '#a855f7';
+const RED    = '#ff4d6a';
+const GREY   = '#3d5875';
+
+// ── VALUE CHART ──
+// ✅ Milestone-based data (accurate)
+const totalSteps = 12;
+
+const projects = [
+  { name: 'Ibni Betak', steps: 9 },
+  { name: 'PS4', steps: 8 },
+  { name: 'El Rekaba', steps: 5 },
+  { name: 'Water Pumps', steps: 1 },
+  { name: 'PS3', steps: 0 },
+  { name: 'S20', steps: 0 }
+];
+
+// ✅ Calculate automatically
+const completed = projects.map(p => Math.round((p.steps / totalSteps) * 100));
+const remaining = completed.map(v => 100 - v);
+
+// ✅ Chart
+new Chart(document.getElementById('chartValue'), {
+  type: 'bar',
+  data: {
+    labels: projects.map(p => p.name),
+    datasets: [
+      {
+        label: 'Completed',
+        data: completed,
+        backgroundColor: '#22e07a'
+      },
+      {
+        label: 'Remaining',
+        data: remaining,
+        backgroundColor: '#3d5875'
+      }
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    scales: {
+      x: {
+        stacked: true,
+        max: 100,
+        ticks: {
+          callback: v => v + '%'
+        }
+      },
+      y: {
+        stacked: true
+      }
+    },
+    onClick: (e, elements) => {
+      if (elements.length > 0) {
+        const index = elements[0].index;
+        alert("Open project: " + projects[index].name);
+      }
+    }
+  }
+});
+
+// ── FAT STATUS CHART ──
+new Chart(document.getElementById('chartFAT'), {
+  type: 'doughnut',
+  data: {
+    labels: ['FAT Done', 'FAT In Progress', 'FAT Pending'],
+    datasets:[{ data:[2,1,3], backgroundColor:[GREEN, GOLD, GREY],
+      borderColor:'#070c14', borderWidth:3, hoverOffset:6 }]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:true,
+    cutout:'68%',
+    plugins:{
+      legend:{ position:'bottom', labels:{
+        padding:12, font:{size:10}, boxWidth:10
+      }}
+    }
+  }
+});
+
+// ── OWNER CHART ──
+new Chart(document.getElementById('chartOwner'), {
+  type: 'doughnut',
+  data: {
+    labels: ['EGMAC', 'ENERGYA', 'Al Kharafi', 'MADKOUR'],
+    datasets:[{ data:[2,1,1,2], backgroundColor:[ACCENT, GOLD, GREEN, PURPLE],
+      borderColor:'#070c14', borderWidth:3, hoverOffset:6 }]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:true,
+    cutout:'68%',
+    plugins:{
+      legend:{ position:'bottom', labels:{
+        padding:12, font:{size:10}, boxWidth:10
+      }}
+    }
+  }
+});
+
+// ── FILTER ──
+function filterCards(filter, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.project-card').forEach(card => {
+    if (filter === 'all') {
+      card.classList.remove('hidden');
+    } else {
+      const fat   = card.dataset.fat   || '';
+      const owner = card.dataset.owner || '';
+      const match = fat === filter || owner.includes(filter);
+      card.classList.toggle('hidden', !match);
+    }
+  });
+}
+
+// ── ACCORDION ──
+function toggleSection(btn) {
+  const content = btn.nextElementSibling;
+  btn.classList.toggle('open');
+  content.classList.toggle('open');
+}
+
+// ── ANIMATE VALUE BARS ON LOAD ──
+function animateBars() {
+  document.querySelectorAll('.value-bar-fill').forEach(bar => {
+    const pct = bar.dataset.pct;
+    setTimeout(() => { bar.style.width = pct + '%'; }, 400);
+  });
+}
+
+// ── INTERSECTION OBSERVER for card animations ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      e.target.style.animationPlayState = 'running';
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.project-card, .pipeline-card').forEach(c => {
+  c.style.animationPlayState = 'paused';
+  observer.observe(c);
+});
+
+// ── INIT ──
+window.addEventListener('load', () => {
+  animateBars();
+  // stagger card animations
+  document.querySelectorAll('.project-card, .pipeline-card').forEach((c,i) => {
+    c.style.animationDelay = (i * 0.08) + 's';
+    c.style.animationPlayState = 'running';
+  });
+});
+</script>
+</body>
+</html>
